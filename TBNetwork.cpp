@@ -182,6 +182,25 @@ IOReturn TBNetController::enable(IONetworkInterface *interface) {
     return kIOReturnSuccess;
 }
 
+static IOPMPowerState gTbNetPowerStates[2] = {
+    { kIOPMPowerStateVersion1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+    { kIOPMPowerStateVersion1, kIOPMPowerOn | kIOPMDeviceUsable, kIOPMPowerOn, kIOPMPowerOn, 0, 0, 0, 0, 0, 0, 0, 0 }
+};
+
+IOReturn TBNetController::registerWithPolicyMaker(IOService *policyMaker) {
+    if (!policyMaker) {
+        return kIOReturnBadArgument;
+    }
+    return policyMaker->registerPowerDriver(this, gTbNetPowerStates, 2);
+}
+
+IOReturn TBNetController::setPowerState(unsigned long powerStateOrdinal,
+                                        IOService *whatDevice) {
+    (void)powerStateOrdinal;
+    (void)whatDevice;
+    return kIOPMAckImplied;
+}
+
 IOReturn TBNetController::disable(IONetworkInterface *interface) {
     (void)interface;
     fEnabled = false;

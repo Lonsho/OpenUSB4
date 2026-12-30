@@ -1,8 +1,12 @@
 # 雷电 4 / USB4 线进度状态（H3C MegaBook 14）
 
-> **最后更新**：2026-12-28  
+> **最后更新**：2026-12-30  
 > **适用基线**：macOS 26.7.3 Tahoe（`Darwin 25.6.0`），OpenCore 1.0.8，SMBIOS `MacBookPro16,2`  
 > **说明**：本文件供总仓 `H3C-MegaBook-Hackintosh` 按 `SYNC_GUIDE.md` 读取汇总，本模块未直接修改或推送总仓，也未触碰任何 macOS 系统目录 / AuxKC。
+>
+> **v0.12.1（修复 Tiger Lake 集成 ICM 睡眠/唤醒严重问题 + Maple Ridge / Titan Ridge 雷电 3 热插拔与菊花链修复）**：
+> - **Intel 11 代 Tiger Lake 集成 ICM 睡眠/唤醒与电源树修复**：对照 Linux `icl_nhi_suspend()`，解析 BIOS `_DSD` 的 `WAKE_SUPPORTED` 属性，在空载或 S0ix 睡眠时改发 `ICL_LC_PREPARE_FOR_RESET (0x21)` 并无条件释放 `VS_CAP_22 FORCE_POWER`（bit 1），带外设 S3 且禁用唤醒时改发 `ICL_LC_GO2SX_NO_WAKE (0x03)`（绝不发带唤醒的 `GO2SX 0x02`）；入睡进 D3hot 时显式清除 `PME_En` 并写 1 清除 `PME_Status`，且通过 `enablePCIPowerManagement(D0)` → `D3 | kPCIPMCSPMEDisableInS3` 防止 `IOPCIFamily` 重新打开 `PME_En`；保护 ICM 平台标识 `fIsIcmPlatform` 避免唤醒 `DRIVER_READY` 超时后误降级进 SW CM，唤醒路径改用短超时探测 + `pollTimer` 异步重试彻底消除 23.4s PM 线程卡死；休眠前通过 `fWorkLoop->runAction()` 同步停止定时器/中断并补齐 `fSleeping` 防护；为 `TBNetController` 实现 `registerWithPolicyMaker()` / `setPowerState()` 并修正 `OpenUSB4::start()` 中 `changePowerStateToPriv(1)` / `changePowerStateTo(0)` 顺序，彻底消除开机 `addPowerChild3 not in power plane` 告警与多余的开机睡醒跳变。已在 Tiger Lake 双 NHI（`8086:9a1b` + `8086:9a1d`，`@qqaoshi888`）真机实测通过（入睡 `prepare_reset_ok` / `FORCE_POWER=0` / `PMCSR=0x000b` 无 581ms 超时、整机唤醒 `1.73s` 无 23s 卡死、`bridge0` 正常、零 `addPowerChild3` 告警）。
+> - **Maple Ridge / Titan Ridge 雷电 3 热插拔与菊花链修复（Issue #6）**：热插拔后增加下游 `cfgRead` 信息补全重试、检查 `PORT_CS_18.TCM` 并允许 Watchdog 补齐；启动/唤醒窗口内用 `fIcmEventsBlocked` 门控 `hotPlugTimer` 与延迟 ICM 事件派发；缓存并应用 Depth-2 菊花链 TB3 事件元数据；改用 `USB4_VERSION_MAJOR_MASK`（`ver >= 0x20`）判定 USB4，确保 Titan Ridge TB3（`ver=0x10`）保留真实 VSS ID 与 `Mode: Thunderbolt 3` 显示。
 >
 > **v0.12.0（合入社区 PR #7：独立 Intel Alpine Ridge C 雷电 3 `8086:15d9`/`15d2` ICM 支持 + 通用 `clearArPciEjectableTree` + NUC8 ACPI 补丁）**：
 > - 合入 `@qqaoshi888` 的 PR #7 并在最新 `main`（`v0.11.1`）上完成完整整合与四路隔离（集成 SW CM / 集成 Tiger Lake ICM / 独立 Maple Ridge ICM / 独立 Alpine Ridge C ICM）：`USB4PlatformEntry` 采用正交 `flags`（`kUSB4PlatDiscrete`）与 `icmOps`（`kUSB4IcmOpsIcl` vs `kUSB4IcmOpsAlpineRidge`），为独立式 Alpine Ridge C 2C（`JHL6340 8086:15d9`）/ 4C（`JHL6540 8086:15d2`）提供 BAR0 `DP2T/DT2P` OSUP 握手、`icm_ar_ops` ICM 协议（`DRIVER_READY`、`APPROVE_PCI`、`connectionKey`、32 字节 `APPROVE_XDOMAIN`、`NHI_MAILBOX_DISCONNECT_PA/PB`）、TB3 速率上限钳位（`0x08` / 20 Gb/s/lane）、以及基于上游交换桥（`8086:15da`/`15d3`）自动定位 PCIe Root Port 的通用 `removable/ejectable` 清理；完整拦截雷电 3 不支持的 USB4 DROM（`0x20`/`0x24`）与 Maple Ridge Depth 1/2 轮询，并保留 `Models/NUC8/` 下的 NUC8 ACPI 补丁与双语文档。
@@ -90,7 +94,8 @@
 - **后续按需可扩展项（非阻塞）**：
   - **社区多平台通用化**：内置 Intel 11 代～Arrow Lake 集成 NHI/TRP ID 映射表与 Release 打包；
   - **协议扩展**：USB4 内部 DisplayPort 隧道（本机 Type-C DP Alt Mode 走独立物理通道不受影响）、USB4 XDomain（雷电网络）及多级菊花链（`Depth >= 2`）；
-  - **多设备兼容**：外接雷电扩展坞 / PCIe eGPU / USB4 Hub 时再补充多协议与多级拓扑测试。
+  - **多设备兼容**：外接雷电扩展坞 / PCIe eGPU / USB4 Hub 时再补充多协议与多级拓扑测试；
+  - **系统信息实时协商速率与 `Link Status: 0x2`（TODO / 低优先级）**：当前报告节点采用 `CurrentPowerState = 0` + `RTPC = Yes`（macOS `SPThunderboltReporter` 静态查表固定显示理论上限 `Up to 40 Gb/s` 与 `Link Status: 0x101`，实际 20G/40G 协商速率已在 `ioreg` `Stage8_Link` 中如实上报）。若需在「系统信息」中直接显示实时速率（如 20G 半速线显示 `20 Gb/s`）及 `Link Status: 0x2`，需为 `IOThunderboltController` 实现兼容系统 `IOThunderboltLib.plugin` 的 `IOUserClient`（支持 `FindCapability` / `ConfigRead`）并将 `CurrentPowerState` 置为 `1`。因 x86 macOS 止步 Tahoe，后续按需再评估实现。
 
 ---
 

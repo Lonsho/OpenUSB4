@@ -141,7 +141,7 @@ static void xdUuidStr(const uint8_t *u, char *out, size_t outLen) {
 void OpenUSB4::xdTimerThunk(OSObject *owner, IOTimerEventSource *sender) {
     (void)sender;
     OpenUSB4 *self = OSDynamicCast(OpenUSB4, owner);
-    if (self) {
+    if (self && !self->fSleeping) {
         self->xdomainTimerFired();
     }
 }
@@ -303,9 +303,11 @@ bool OpenUSB4::createNetController() {
         setProperty("Stage7_NetController", "attach_failed");
         return false;
     }
-    c->registerService();
     fNetController = c;
     bool started = c->start(this);
+    if (started) {
+        c->registerService();
+    }
     setProperty("Stage7_NetController", started ? "started" : "start_failed");
     LOG("XDomain: TBNetController create start=%d loc=%s", started ? 1 : 0, locStr);
     return started;
@@ -403,7 +405,7 @@ void OpenUSB4::xdomainOnConnect(const uint8_t *localUuid, const uint8_t *remoteU
     fXdTargetLinkWidth = 0;
     fXdPendLinkReq = 0;
     fLinkDiagDirty = true;
-    if (fHotPlugTimer) {
+    if (fHotPlugTimer && !fSleeping) {
         fHotPlugTimer->setTimeoutMS(80);
     }
 
@@ -443,7 +445,7 @@ void OpenUSB4::xdomainOnConnect(const uint8_t *localUuid, const uint8_t *remoteU
         fNetController->setLinkUp(false);
     }
 
-    if (fXdTimer) {
+    if (fXdTimer && !fSleeping) {
         fXdTimer->setTimeoutMS(200);
     }
 }
@@ -463,6 +465,9 @@ void OpenUSB4::xdomainOnDisconnect() {
 }
 
 void OpenUSB4::xdomainTimerFired() {
+    if (fSleeping) {
+        return;
+    }
     // Linux workqueue equivalents: disconnect_work (deferred teardown)
     if (fTbipTearDownPending) {
         bool sendLogout = fTbipTearDownSendLogout;
@@ -493,8 +498,11 @@ void OpenUSB4::xdomainTimerFired() {
     // even without a cable); fallback here if that failed.
     if (!fNetController) {
         (void)createNetController();
-    } else if (!fNetController->isReady()) {
+    } else if (!fNetController->isStarted()) {
         bool started = fNetController->start(this);
+        if (started) {
+            fNetController->registerService();
+        }
         setProperty("Stage7_NetController", started ? "started" : "start_failed");
     }
     const bool netReady = fNetController && fNetController->isReady();
@@ -581,7 +589,7 @@ void OpenUSB4::xdomainTimerFired() {
         fTbipTxStallTicks = 0;
     }
     // Linux tbnet data path is interrupt/NAPI driven only - no timer polling.
-    if (fXdUp && fXdTimer) {
+    if (fXdUp && fXdTimer && !fSleeping) {
         fXdTimer->setTimeoutMS(300);
     }
 }
@@ -1003,7 +1011,7 @@ void OpenUSB4::tbipHandlePacket(uint8_t pdf, const uint8_t *hostPkt, uint32_t le
             fTbipTearDownPending = true;
             fTbipTearDownRearm = true;
             fTbipTearDownSendLogout = false;
-            if (fXdTimer) {
+            if (fXdTimer && !fSleeping) {
                 fXdTimer->setTimeoutMS(100);
             }
         }
@@ -1181,7 +1189,7 @@ void OpenUSB4::xdomainHandlePacket(uint8_t pdf, const uint32_t *beWords, uint32_
             fXdPendLinkSeq = seq;
             fXdPendLinkRoute = route;
             fXdPendLinkLen = len;
-            if (fXdTimer) {
+            if (fXdTimer && !fSleeping) {
                 fXdTimer->setTimeoutMS(50);
             }
             break;
@@ -1192,7 +1200,7 @@ void OpenUSB4::xdomainHandlePacket(uint8_t pdf, const uint32_t *beWords, uint32_
             fXdPendLinkTls = len > 33 ? host[33] : 0;
             fXdPendLinkRoute = route;
             fXdPendLinkLen = len;
-            if (fXdTimer) {
+            if (fXdTimer && !fSleeping) {
                 fXdTimer->setTimeoutMS(50);
             }
             break;
@@ -1758,7 +1766,7 @@ void OpenUSB4::tbipBeginLoginWhenReady() {
 
     tbipStartLogin();
     setProperty("Stage7_TbipLoginGate", "started_after_enable");
-    if (fXdTimer) {
+    if (fXdTimer && !fSleeping) {
         fXdTimer->setTimeoutMS(200);
     }
 }
@@ -1876,7 +1884,7 @@ void OpenUSB4::tbipStop() {
         fTbipTearDownPending = true;
         fTbipTearDownRearm = false;
         fTbipTearDownSendLogout = true;
-        if (fXdTimer) {
+        if (fXdTimer && !fSleeping) {
             fXdTimer->setTimeoutMS(100);
         }
         return;
@@ -1907,7 +1915,7 @@ int OpenUSB4::tbipTransmitMbuf(mbuf_t m, uint32_t len,
     if (tsoFinalized) {
         *tsoFinalized = false;
     }
-    if (!fNetRingStarted || !fNetTxRing || !m || len == 0 ||
+    if (fSleeping || !fNetRingStarted || !fNetTxRing || !m || len == 0 ||
         len > (TBNET_MAX_MTU - 14U)) {
         return -2;
     }
@@ -2295,7 +2303,7 @@ int OpenUSB4::tbipPoll(int budget) {
 // IOKit equivalent of Linux NAPI softirq poll + tb_ring_poll_complete()
 void OpenUSB4::netPollThunk(OSObject *owner, IOTimerEventSource *sender) {
     OpenUSB4 *self = OSDynamicCast(OpenUSB4, owner);
-    if (!self || !self->fNetRingStarted) {
+    if (!self || !self->fNetRingStarted || self->fSleeping) {
         return;
     }
     int frames = self->tbipPoll(64);
@@ -2320,7 +2328,7 @@ void OpenUSB4::netPollThunk(OSObject *owner, IOTimerEventSource *sender) {
             more = true;
         }
     }
-    if (more && self->fNetPollTimer) {
+    if (more && self->fNetPollTimer && !self->fSleeping) {
         self->fNetPollTimer->setTimeoutMS(0);
     }
     (void)sender;

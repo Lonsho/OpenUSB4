@@ -262,6 +262,14 @@ static inline uint16_t nhiDescFlags(uint32_t meta)  { return static_cast<uint16_
 #define USB4_VERSION_1_0            0x10U
 #define USB4_VERSION_2_0            0x20U
 
+// ROUTER_CS_4[31:24] (USB4 Version / legacy thunderbolt_version):
+// Bits [7:5] carry the USB4 major version (1 => 0x20 = USB4 v1.0, 2 => 0x40 = USB4 v2.0).
+// Pre-USB4 TB3 routers have major == 0 (Alpine Ridge = 0x02, Titan Ridge = 0x10).
+#define USB4_VERSION_MAJOR_MASK     0xe0U
+static inline bool usb4VersionIsUsb4(uint8_t ver) {
+    return (ver & USB4_VERSION_MAJOR_MASK) != 0;
+}
+
 // Adapter Configuration Space offsets & bits
 #define USB4_ADP_CS_4               0x04
 #define USB4_ADP_CS_4_NFC_MASK      0x000003ffU

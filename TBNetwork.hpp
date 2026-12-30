@@ -32,6 +32,8 @@ public:
 
     IOReturn enable(IONetworkInterface *interface) override;
     IOReturn disable(IONetworkInterface *interface) override;
+    IOReturn registerWithPolicyMaker(IOService *policyMaker) override;
+    IOReturn setPowerState(unsigned long powerStateOrdinal, IOService *whatDevice) override;
 
     UInt32 outputPacket(mbuf_t m, void *param) override;
 
@@ -57,6 +59,7 @@ public:
     // interface input queue fully initialized; allocating mbufs earlier on a
     // cold boot faults inside mbuf_allocpacket()/_m_mclfree().
     bool isReady() const { return fStarted && fInterface != nullptr && fEnabled; }
+    bool isStarted() const { return fStarted; }
     bool isEnabled() const { return fEnabled; }
 
 private:
