@@ -50,7 +50,7 @@ OpenUSB4 是面向 Intel 集成雷电 4 / USB4 控制器及独立 Intel Maple Ri
 | **Maple Ridge 4C**（独立 JHL8540） | `1137` | 固件 ICM（`1136` 桥） | ✅ 已实机验证（ZBook Fury 16 G9 / MSI Z590 / MEG Z690I，macOS 15 & 26，Issue #6） |
 | **Maple Ridge 2C**（独立 JHL8340） | `1134` | 固件 ICM（`1133` 桥） | 🧪 已内置（待实机反馈） |
 | **Alpine Ridge C**（独立 JHL6340 2C / JHL6540 4C，雷电 3 ICM） | `15d9`、`15d2` | 固件 ICM（`15da`、`15d3` 桥） | ✅ 已实机验证（`15d9`，Intel NUC8i5BEK，macOS 15.8.2，ICM + `bridge0` `16.2 / 19.1 Gbps`，PR #7 — [NUC8 配置指南](Models/NUC8/README_CN.md)） |
-| **Titan Ridge 4C**（独立 JHL7540，雷电 3 ICM，如 ASUS ThunderboltEX 3-TR） | `15eb` | 固件 ICM（`15ea` 桥；`15ec` USB 控制器） | 🧪 已点亮（i9-10900K / Z490 ROG + ThunderboltEX 3-TR，macOS 26.7.6，ICM + 系统信息 + 双机 `bridge0`；外设与睡眠唤醒待验） |
+| **Titan Ridge 4C**（独立 JHL7540，雷电 3 ICM，如 ASUS ThunderboltEX 3-TR） | `15eb` | 固件 ICM（`15ea` 桥；`15ec` USB 控制器） | 🧪 已点亮（i9-10900K / Z490 ROG + ThunderboltEX 3-TR，macOS 26.7.6，ICM + 系统信息 + 双机 `bridge0`；外接雷电外设——NVMe 硬盘盒、雷电显示器——已在系统信息识别并连接；NVMe 读写、DP 画面输出、睡眠唤醒重连与 2C 实机仍待验） |
 | **Titan Ridge 2C**（独立 Titan Ridge，雷电 3 ICM） | `15e8` | 固件 ICM（`15e7` 桥） | 🧪 已内置（待实机反馈） |
 | **Meteor Lake-M** | `7eb2` | `7eb4`、`7eb5` | 🧪 已内置（待实机反馈） |
 | **Raptor Lake**（13/14 代） | `a73e`、`a76d` | `a76e`、`a73f`、`a72f`、`a71f` | 🧪 已内置（待实机反馈） |
@@ -71,7 +71,7 @@ OpenUSB4 是面向 Intel 集成雷电 4 / USB4 控制器及独立 Intel Maple Ri
 | 微星 MEG Z690I UNIFY | i9-13900K + 板载 Maple Ridge（`1137`） | 15.8.3 | 40 Gb/s `TB3DOCK2DPPD` 热插拔、系统信息、`bridge0`（Issue #6） |
 | Intel NUC8i5BEK | i5-8259U + 板载 Alpine Ridge C（`15d9`，配 NUC8 SSDT） | 15.8.2 | 雷电 3 ICM、无设备识别、冷启/热插拔、睡眠唤醒、Type-C 硬盘/扩展坞/DP、`bridge0`（`16.2 / 19.1 Gbps`，PR #7） |
 
-#### 控制器点亮 & 系统信息 / 雷雳网桥已验证（暂缺外设实测）
+#### 控制器点亮 & 系统信息 / 雷雳网桥已验证（外设尚未完整实测）
 | 机型 / 主板 | CPU / 控制器 | macOS | 实测范围 |
 | --- | --- | --- | --- |
 | 外星人 Alienware m15 R6 | i7-11800H（Tiger Lake-H `9a1f`） | 15.8.4 | ICM 握手、系统信息、原生 `bridge0`（Issue #5） |
@@ -81,7 +81,7 @@ OpenUSB4 是面向 Intel 集成雷电 4 / USB4 控制器及独立 Intel Maple Ri
 | 华为 MateBook E 2022 | 11 代 Tiger Lake | — | 系统信息双口 40 Gb/s 总线 + 原生 `bridge0`（远景论坛） |
 | 联想 ThinkPad X1 Carbon Gen 9 | i5-1135G7（Tiger Lake-U，双 NHI） | — | 系统信息双雷雳/USB4 总线（`总线 0` & `总线 1`）（远景论坛） |
 | 戴尔 Precision 7560 | 11 代 Tiger Lake-H | — | 系统信息双口 40 Gb/s 总线与真实硬件 UID（远景论坛） |
-| 华硕 ROG Z490 + ThunderboltEX 3-TR | i9-10900K + Titan Ridge 4C JHL7540（`15eb`） | 26.7.6 | ICM 握手、系统信息拓扑、双机 `bridge0`（rsync 92.5 / 117.6 MiB/s）；外接雷电外设与睡眠唤醒尚未实测（本 PR） |
+| 华硕 ROG Z490 + ThunderboltEX 3-TR | i9-10900K + Titan Ridge 4C JHL7540（`15eb`） | 26.7.6 | ICM 握手、系统信息拓扑、双机 `bridge0`（rsync 92.5 / 117.6 MiB/s）；外接雷电外设（NVMe 硬盘盒、雷电显示器）已识别连接；NVMe 读写、DP 画面输出与睡眠唤醒重连仍待验（本 PR） |
 
 </details>
 

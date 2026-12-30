@@ -50,7 +50,7 @@ Measured on an H3C MegaBook 14 (Lunar Lake Core Ultra 5 228V, macOS 26.7.3, `ASM
 | **Maple Ridge 4C** (Discrete JHL8540) | `1137` | Firmware ICM (`1136` bridge) | ✅ Verified (ZBook Fury 16 G9 / MSI Z590 / MEG Z690I, macOS 15 & 26, Issue #6) |
 | **Maple Ridge 2C** (Discrete JHL8340) | `1134` | Firmware ICM (`1133` bridge) | 🧪 Built-in (awaiting test) |
 | **Alpine Ridge C** (Discrete JHL6340 2C / JHL6540 4C, TB3 ICM) | `15d9`, `15d2` | Firmware ICM (`15da`, `15d3` bridges) | ✅ Verified (`15d9`, Intel NUC8i5BEK, macOS 15.8.2, ICM + `bridge0` `16.2 / 19.1 Gbps`, PR #7 — [NUC8 setup guide](Models/NUC8/README.md)) |
-| **Titan Ridge 4C** (Discrete JHL7540, TB3 ICM, e.g. ASUS ThunderboltEX 3-TR) | `15eb` | Firmware ICM (`15ea` bridges; `15ec` USB controller) | 🧪 Bring-up verified (i9-10900K / Z490 ROG + ThunderboltEX 3-TR, macOS 26.7.6, ICM + System Info + dual-host `bridge0`; external TB peripheral & sleep/wake pending) |
+| **Titan Ridge 4C** (Discrete JHL7540, TB3 ICM, e.g. ASUS ThunderboltEX 3-TR) | `15eb` | Firmware ICM (`15ea` bridges; `15ec` USB controller) | 🧪 Bring-up verified (i9-10900K / Z490 ROG + ThunderboltEX 3-TR, macOS 26.7.6, ICM + System Info + dual-host `bridge0`; external TB peripherals — NVMe enclosure and TB display — are recognized and connected in System Info; NVMe throughput, DP video output, sleep/wake reconnect and 2C hardware still pending) |
 | **Titan Ridge 2C** (Discrete Titan Ridge, TB3 ICM) | `15e8` | Firmware ICM (`15e7` bridge) | 🧪 Built-in (awaiting test) |
 | **Meteor Lake-M** | `7eb2` | `7eb4`, `7eb5` | 🧪 Built-in (awaiting test) |
 | **Raptor Lake** (13th/14th Gen) | `a73e`, `a76d` | `a76e`, `a73f`, `a72f`, `a71f` | 🧪 Built-in (awaiting test) |
@@ -71,7 +71,7 @@ Measured on an H3C MegaBook 14 (Lunar Lake Core Ultra 5 228V, macOS 26.7.3, `ASM
 | MSI MEG Z690I UNIFY | i9-13900K + Maple Ridge (`1137`) | 15.8.3 | 40 Gb/s `TB3DOCK2DPPD` hot-plug, System Info, `bridge0` (Issue #6) |
 | Intel NUC8i5BEK | i5-8259U + Alpine Ridge C (`15d9`, with NUC8 SSDT) | 15.8.2 | TB3 ICM, no-cable detection, cold boot, hot-plug, sleep/wake, Type-C drive/dock/DP, `bridge0` (`16.2 / 19.1 Gbps`, PR #7) |
 
-#### Controller bring-up & System Info / `bridge0` verified (no external TB peripheral tested yet)
+#### Controller bring-up & System Info / `bridge0` verified (external peripherals not fully verified)
 | Machine / Motherboard | CPU / Controller | macOS | Verified Scope |
 | --- | --- | --- | --- |
 | Alienware m15 R6 | i7-11800H (Tiger Lake-H `9a1f`) | 15.8.4 | ICM handshake, System Info, native `bridge0` (Issue #5) |
@@ -81,7 +81,7 @@ Measured on an H3C MegaBook 14 (Lunar Lake Core Ultra 5 228V, macOS 26.7.3, `ASM
 | Huawei MateBook E 2022 | 11th Gen Tiger Lake | — | Dual-port 40 Gb/s bus in System Info + native `bridge0` (PCBeta) |
 | Lenovo ThinkPad X1 Carbon Gen 9 | i5-1135G7 (Tiger Lake-U, dual NHI) | — | Dual Thunderbolt/USB4 buses (`Bus 0` & `Bus 1`) in System Info (PCBeta) |
 | Dell Precision 7560 | 11th Gen Tiger Lake-H | — | Dual-port 40 Gb/s bus + hardware UID in System Info (PCBeta) |
-| ASUS ROG Z490 + ThunderboltEX 3-TR | i9-10900K + Titan Ridge 4C JHL7540 (`15eb`) | 26.7.6 | ICM handshake, System Info topology, dual-host `bridge0` (rsync 92.5 / 117.6 MiB/s); external TB peripheral & sleep/wake not yet tested (this PR) |
+| ASUS ROG Z490 + ThunderboltEX 3-TR | i9-10900K + Titan Ridge 4C JHL7540 (`15eb`) | 26.7.6 | ICM handshake, System Info topology, dual-host `bridge0` (rsync 92.5 / 117.6 MiB/s); external TB peripherals (NVMe enclosure, TB display) recognized/connected; NVMe throughput, DP video output & sleep/wake reconnect still pending (this PR) |
 
 </details>
 
