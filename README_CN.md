@@ -1,6 +1,6 @@
 <h1 align="center">OpenUSB4</h1>
 
-<p align="center"><b>Intel 集成 &amp; 独立 Maple Ridge / Alpine Ridge C / Titan Ridge 雷电 3 / 4 / USB4 的 macOS 原生驱动</b><br>macOS 15 Sequoia &amp; 26 Tahoe · 40 Gb/s PCIe 隧道 · 原生雷雳网桥 · S0ix 深度休眠 · Intel 11 代至酷睿 Ultra + JHL8540/JHL8340 + JHL6340/JHL6540 + JHL7540</p>
+<p align="center"><b>Intel 集成 &amp; 独立 Maple Ridge / Alpine Ridge C / Titan Ridge 雷电 3 / 4 / USB4 的 macOS 原生驱动</b><br>macOS 15 Sequoia &amp; 26 Tahoe · 40 Gb/s PCIe 隧道 · 原生雷雳网桥 · S0ix 深度休眠 · Intel 11 代至酷睿 Ultra + JHL8540/JHL8340 + JHL6340/JHL6540 + JHL7540/JHL7340</p>
 
 <p align="center"><a href="https://github.com/yuanshuai2017/OpenUSB4/releases/latest"><img src="https://img.shields.io/github/v/release/yuanshuai2017/OpenUSB4?label=release"></a> <img src="https://img.shields.io/badge/macOS-15%20%26%2026-blue"> <img src="https://img.shields.io/badge/arch-x86__64-lightgrey"> <img src="https://img.shields.io/badge/license-BSD--3--Clause-green"></p>
 
@@ -50,8 +50,8 @@ OpenUSB4 是面向 Intel 集成雷电 4 / USB4 控制器及独立 Intel Maple Ri
 | **Maple Ridge 4C**（独立 JHL8540） | `1137` | 固件 ICM（`1136` 桥） | ✅ 已实机验证（ZBook Fury 16 G9 / MSI Z590 / MEG Z690I，macOS 15 & 26，Issue #6） |
 | **Maple Ridge 2C**（独立 JHL8340） | `1134` | 固件 ICM（`1133` 桥） | 🧪 已内置（待实机反馈） |
 | **Alpine Ridge C**（独立 JHL6340 2C / JHL6540 4C，雷电 3 ICM） | `15d9`、`15d2` | 固件 ICM（`15da`、`15d3` 桥） | ✅ 已实机验证（`15d9`，Intel NUC8i5BEK，macOS 15.8.2，ICM + `bridge0` `16.2 / 19.1 Gbps`，PR #7 — [NUC8 配置指南](Models/NUC8/README_CN.md)） |
-| **Titan Ridge 4C**（独立 JHL7540，雷电 3 ICM，如 ASUS ThunderboltEX 3-TR） | `15eb` | 固件 ICM（`15ea` 桥；`15ec` USB 控制器） | 🧪 已点亮（i9-10900K / Z490 ROG + ThunderboltEX 3-TR，macOS 26.7.6，ICM + 系统信息 + 双机 `bridge0`；外接雷电外设——NVMe 硬盘盒、雷电显示器——已在系统信息识别并连接；NVMe 读写、DP 画面输出、睡眠唤醒重连与 2C 实机仍待验） |
-| **Titan Ridge 2C**（独立 Titan Ridge，雷电 3 ICM） | `15e8` | 固件 ICM（`15e7` 桥） | 🧪 已内置（待实机反馈） |
+| **Titan Ridge 4C**（独立 JHL7540，雷电 3 ICM，如 ASUS ThunderboltEX 3-TR） | `15eb` | 固件 ICM（`15ea` 桥；`15ec` xHCI） | 🧪 已点亮（ASUS ROG Z490，macOS 26.7.6，ICM + 系统信息 + 双机 `bridge0`；外设已识别，读写 / DP / 唤醒待验） |
+| **Titan Ridge 2C**（独立 JHL7340，雷电 3 ICM） | `15e8` | 固件 ICM（`15e7` 桥） | 🧪 已内置（待实机反馈） |
 | **Meteor Lake-M** | `7eb2` | `7eb4`、`7eb5` | 🧪 已内置（待实机反馈） |
 | **Raptor Lake**（13/14 代） | `a73e`、`a76d` | `a76e`、`a73f`、`a72f`、`a71f` | 🧪 已内置（待实机反馈） |
 | **Panther Lake-M/P**（酷睿 Ultra 3 代） | `e333`、`e334`、`e433`、`e434` | `e34e`/`e34f`/`e360`/`e337`、`e44e`/`e44f`/`e460`/`e437` | 🧪 已内置（待实机反馈） |
@@ -81,11 +81,11 @@ OpenUSB4 是面向 Intel 集成雷电 4 / USB4 控制器及独立 Intel Maple Ri
 | 华为 MateBook E 2022 | 11 代 Tiger Lake | — | 系统信息双口 40 Gb/s 总线 + 原生 `bridge0`（远景论坛） |
 | 联想 ThinkPad X1 Carbon Gen 9 | i5-1135G7（Tiger Lake-U，双 NHI） | — | 系统信息双雷雳/USB4 总线（`总线 0` & `总线 1`）（远景论坛） |
 | 戴尔 Precision 7560 | 11 代 Tiger Lake-H | — | 系统信息双口 40 Gb/s 总线与真实硬件 UID（远景论坛） |
-| 华硕 ROG Z490 + ThunderboltEX 3-TR | i9-10900K + Titan Ridge 4C JHL7540（`15eb`） | 26.7.6 | ICM 握手、系统信息拓扑、双机 `bridge0`（iperf3 多流聚合 ~16.6 Gbps，双向）；外接雷电外设（NVMe 硬盘盒、雷电显示器）已识别连接；NVMe 读写、DP 画面输出与睡眠唤醒重连仍待验（本 PR） |
+| 华硕 ROG Z490 + ThunderboltEX 3-TR | i9-10900K + Titan Ridge 4C JHL7540（`15eb`） | 26.7.6 | ICM 握手、系统信息拓扑、双机 `bridge0`（iperf3 多流聚合 ~16.6 Gbps，双向）；外接雷电外设（TBU405Pro NVMe 硬盘盒、LG UltraFine 5K 显示器）已识别连接；NVMe 读写、DP 画面输出与睡眠唤醒重连仍待验（PR #TBD） |
 
 </details>
 
-暂不支持：**10 代 Ice Lake**（`8a17`/`8a0d`，苹果原生 `IOThunderboltFamily.kext` 已支持，主动排除以免冲突）以及**其他早期独立雷电芯片**（早期步进 Alpine Ridge、Falcon/Cactus/Light Ridge）。
+暂不支持：**10 代 Ice Lake**（`8a17`/`8a0d`，苹果原生 `IOThunderboltFamily.kext` 已支持，主动排除以免冲突）以及**其他早期独立雷电芯片**（早期步进 Alpine Ridge）。
 
 ## 安装
 
@@ -106,7 +106,8 @@ OpenUSB4 是面向 Intel 集成雷电 4 / USB4 控制器及独立 Intel Maple Ri
 
 ## 已知说明
 
-- **独立 Maple Ridge / Titan Ridge 免雷电 SSDT**：`OpenUSB4` 内置纯 IOKit 钩子 `OpenUSB4BridgePrep`，抢在 `AppleACPIPCI` / `IOPCIConfigurator` 启动前自动扫描任意 PCIe 插槽上的独立 Maple Ridge（`8086:1136`/`1133`）与 Titan Ridge（`8086:15ea`/`15e7`）上游交换桥，并向 `IODeviceTree` 自动注入 `PCI-Thunderbolt = 1` 及内部 xHCI/USB 桥的 `PCIHotplugCapable = 0`。台式机雷电扩展卡和板载 Maple Ridge / Titan Ridge **均无需编写雷电 SSDT**（如果你原本装有伪装 Titan Ridge `0x15eb` 的旧雷电 SSDT，直接禁用即可避免苹果官方驱动抢占）；若原厂 BIOS 或既有 SSDT 已配置 `PCI-Thunderbolt`，驱动会自动检测并跳过。
+- **独立 Maple Ridge / Titan Ridge 免雷电 SSDT**：`OpenUSB4` 内置纯 IOKit 钩子 `OpenUSB4BridgePrep`，抢在 `AppleACPIPCI` / `IOPCIConfigurator` 启动前自动扫描任意 PCIe 插槽上的独立 Maple Ridge（`8086:1136`/`1133`）与 Titan Ridge（`8086:15ea`/`15e7`）上游交换桥，并向 `IODeviceTree` 自动注入 `PCI-Thunderbolt = 1` 及内部 xHCI 桥的 `PCIHotplugCapable = 0`。台式机雷电扩展卡和板载 Maple Ridge / Titan Ridge **均无需编写雷电 SSDT**（如果你原本装有伪装 Titan Ridge `0x15eb` 的旧雷电 SSDT，直接禁用即可避免苹果官方驱动抢占）；若原厂 BIOS 或既有 SSDT 已配置 `PCI-Thunderbolt`，驱动会自动检测并跳过。
+- **Titan Ridge 4C — *Up to 40 Gb/s* 属能力值**：Host Router 上报了完整的 2 × 20 Gb/s 能力（`Speed = 0x0c` / `Width = 0x03`），因此无论实测结果如何，系统信息都会这样显示；本卡双机 `bridge0` 实测吞吐见上表。
 - **独立 Alpine Ridge C（Intel NUC8）雷电 3 ICM**：建议 BIOS 中关闭「Thunderbolt BIOS Assist Mode」并将安全级别设为 `No Security` / `Legacy`。NUC8 板载控制器未插线时默认被 power gate，且强加电后仍处于 cloaked（`0xFFFFFFFF`）状态，需通过 [NUC8 ACPI 补丁](Models/NUC8/README_CN.md) 执行 `TBFP` + OEM `OSUP` 握手（已以 `_OSI("Darwin")` 守卫，不影响 Windows），S0 期间强制上电常驻（空闲功耗约增加 1–2 W，Alpine Ridge 无 AR 专属 RTD3 路径）。Alpine Ridge 依赖 `IOProbeScore = 1000` 抢赢苹果原生 `AppleThunderboltNHI`；如果机器因其他雷电设备或 SMBIOS 已加载 `IOThunderboltFamily.kext`，仍需在 OpenCore `Kernel → Block` 中屏蔽以避免类名冲突。链路上限 `20 Gb/s`（双通道 10 Gb/s/lane），驱动会自动清理 Alpine Ridge PCIe 子树的 `IOPCIEjectable` 属性以消除「推出 USB 控制器」菜单。
 - **Tiger Lake ICM 首次建链空闲延迟**：11 代 Tiger Lake（ICM 固件模式）开机后首次连接雷雳网络，空闲单包 `ping` 约 `5.5 ms`（0% 丢包，有并发流量时约 `0.4 ms` / 满速 `18.3 Gbps`）；物理拔插一次雷电线后空闲延迟稳定在 `~0.5 ms`。12 代及以上 SW CM 平台无此现象。
 - **NullMoth NVIDIA 驱动兼容**：若独显使用 NullMoth 且与雷电口同属 `PC00`，热插拔或唤醒触发 `IOPCIFamily` 重配置桥时可能导致显卡 CE 超时挂死，上游跟踪见 [nullmoth/nvidia-macos-driver#769](https://github.com/nullmoth/nvidia-macos-driver/issues/769)。
