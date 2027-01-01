@@ -81,7 +81,7 @@ OpenUSB4 是面向 Intel 集成雷电 4 / USB4 控制器及独立 Intel Maple Ri
 | 华为 MateBook E 2022 | 11 代 Tiger Lake | — | 系统信息双口 40 Gb/s 总线 + 原生 `bridge0`（远景论坛） |
 | 联想 ThinkPad X1 Carbon Gen 9 | i5-1135G7（Tiger Lake-U，双 NHI） | — | 系统信息双雷雳/USB4 总线（`总线 0` & `总线 1`）（远景论坛） |
 | 戴尔 Precision 7560 | 11 代 Tiger Lake-H | — | 系统信息双口 40 Gb/s 总线与真实硬件 UID（远景论坛） |
-| 华硕 ROG Z490 + ThunderboltEX 3-TR | i9-10900K + Titan Ridge 4C JHL7540（`15eb`） | 26.7.6 | ICM 握手、系统信息拓扑、双机 `bridge0`（iperf3 多流聚合 ~16.6 Gbps，双向）；外接雷电外设（TBU405Pro NVMe 硬盘盒、LG UltraFine 5K 显示器）已识别连接；NVMe 读写、DP 画面输出与睡眠唤醒重连仍待验（PR #TBD） |
+| 华硕 ROG Z490 + ThunderboltEX 3-TR | i9-10900K + Titan Ridge 4C JHL7540（`15eb`） | 26.7.6 | ICM 握手、系统信息拓扑、双机 `bridge0`（iperf3 多流聚合 ~16.6 Gbps，双向）；外接雷电外设（TBU405Pro NVMe 硬盘盒、LG UltraFine 5K 显示器）已识别连接；NVMe 读写、DP 画面输出与睡眠唤醒重连仍待验（PR #17） |
 
 </details>
 
