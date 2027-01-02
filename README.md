@@ -81,7 +81,7 @@ Measured on an H3C MegaBook 14 (Lunar Lake Core Ultra 5 228V, macOS 26.7.3, `ASM
 | Huawei MateBook E 2022 | 11th Gen Tiger Lake | — | Dual-port 40 Gb/s bus in System Info + native `bridge0` (PCBeta) |
 | Lenovo ThinkPad X1 Carbon Gen 9 | i5-1135G7 (Tiger Lake-U, dual NHI) | — | Dual Thunderbolt/USB4 buses (`Bus 0` & `Bus 1`) in System Info (PCBeta) |
 | Dell Precision 7560 | 11th Gen Tiger Lake-H | — | Dual-port 40 Gb/s bus + hardware UID in System Info (PCBeta) |
-| ASUS ROG Z490 + ThunderboltEX 3-TR | i9-10900K + Titan Ridge 4C JHL7540 (`15eb`) | 26.7.6 | ICM handshake, System Info topology, dual-host `bridge0` (iperf3 multi-stream aggregate ~16.6 Gbps, bidirectional); external TB peripherals (TBU405Pro NVMe enclosure, LG UltraFine 5K display) recognized/connected; NVMe throughput, DP video output & sleep/wake reconnect still pending (PR #17) |
+| ASUS ROG Z490 + ThunderboltEX 3-TR | i9-10900K + Titan Ridge 4C JHL7540 (`15eb`) | 26.7.6 | ICM handshake, System Info topology, dual-host `bridge0` (iperf3 multi-stream aggregate ~16.6 Gbps, bidirectional); external TB peripheral recognized (TBU405Pro NVMe enclosure; an LG UltraFine 5K was enumerated in a community report on another host); NVMe throughput, DP video output & sleep/wake reconnect still pending (PR #17) |
 
 </details>
 
